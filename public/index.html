@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MiniCloud Console</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">☁️ MiniCloud</div>
+      <nav>
+        <button class="nav-btn active" data-tab="setup">Setup / API Key</button>
+        <button class="nav-btn" data-tab="s3">S3 — Object Storage</button>
+        <button class="nav-btn" data-tab="ec2">EC2 — Instances</button>
+        <button class="nav-btn" data-tab="lambda">Lambda — Functions</button>
+        <button class="nav-btn" data-tab="sqs">SQS — Queues</button>
+        <button class="nav-btn" data-tab="dynamo">DynamoDB — Tables</button>
+        <button class="nav-btn" data-tab="monitor">CloudWatch — Logs</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <header>
+        <h1 id="page-title">Setup</h1>
+        <div class="status" id="api-status">checking API…</div>
+      </header>
+
+      <!-- SETUP -->
+      <section class="tab" id="tab-setup">
+        <div class="card">
+          <h3>1. Create a user / get an API key</h3>
+          <input id="signup-username" type="text" placeholder="username" />
+          <button onclick="signup()">Sign up</button>
+          <pre id="signup-output"></pre>
+        </div>
+        <div class="card">
+          <h3>2. Your API key (used for every request below)</h3>
+          <input id="api-key" type="text" placeholder="MC_..." />
+          <button onclick="saveKey()">Save key</button>
+        </div>
+      </section>
+
+      <!-- S3 -->
+      <section class="tab hidden" id="tab-s3">
+        <div class="card">
+          <h3>Create bucket</h3>
+          <input id="s3-bucket-name" placeholder="bucket-name" />
+          <button onclick="createBucket()">Create</button>
+        </div>
+        <div class="card">
+          <h3>Buckets</h3>
+          <button onclick="listBuckets()">Refresh</button>
+          <div id="s3-bucket-list" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Upload object</h3>
+          <input id="s3-upload-bucket" placeholder="bucket" />
+          <input id="s3-upload-key" placeholder="key (e.g. hello.txt)" />
+          <input id="s3-upload-file" type="file" />
+          <button onclick="uploadObject()">Upload</button>
+          <pre id="s3-upload-output"></pre>
+        </div>
+        <div class="card">
+          <h3>List objects</h3>
+          <input id="s3-list-bucket" placeholder="bucket" />
+          <button onclick="listObjects()">List</button>
+          <div id="s3-object-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- EC2 -->
+      <section class="tab hidden" id="tab-ec2">
+        <div class="card">
+          <h3>Launch instance</h3>
+          <select id="ec2-type">
+            <option value="mc.small">mc.small (1 vcpu / 512MB)</option>
+            <option value="mc.medium">mc.medium (2 vcpu / 1GB)</option>
+            <option value="mc.large">mc.large (4 vcpu / 2GB)</option>
+          </select>
+          <button onclick="launchInstance()">Launch</button>
+        </div>
+        <div class="card">
+          <h3>Instances</h3>
+          <button onclick="listInstances()">Refresh</button>
+          <div id="ec2-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Lambda -->
+      <section class="tab hidden" id="tab-lambda">
+        <div class="card">
+          <h3>Deploy function</h3>
+          <input id="fn-name" placeholder="function name" />
+          <textarea id="fn-code" rows="8" placeholder="def handler(event):
+    return {'msg': 'hi ' + event.get('name', 'world')}"></textarea>
+          <button onclick="deployFunction()">Deploy</button>
+        </div>
+        <div class="card">
+          <h3>Functions</h3>
+          <button onclick="listFunctions()">Refresh</button>
+          <div id="fn-list" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Invoke</h3>
+          <input id="invoke-name" placeholder="function name" />
+          <textarea id="invoke-payload" rows="3">{"name": "MiniCloud"}</textarea>
+          <button onclick="invokeFunction()">Invoke</button>
+          <pre id="invoke-output"></pre>
+        </div>
+      </section>
+
+      <!-- SQS -->
+      <section class="tab hidden" id="tab-sqs">
+        <div class="card">
+          <h3>Create queue</h3>
+          <input id="sqs-name" placeholder="queue name" />
+          <button onclick="createQueue()">Create</button>
+        </div>
+        <div class="card">
+          <h3>Queues</h3>
+          <button onclick="listQueues()">Refresh</button>
+          <div id="sqs-list" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Send message</h3>
+          <input id="sqs-send-name" placeholder="queue name" />
+          <textarea id="sqs-send-body" rows="3" placeholder='{"hello":"world"}'></textarea>
+          <button onclick="sendMessage()">Send</button>
+        </div>
+        <div class="card">
+          <h3>Receive messages</h3>
+          <input id="sqs-recv-name" placeholder="queue name" />
+          <button onclick="receiveMessages()">Receive</button>
+          <div id="sqs-messages" class="list"></div>
+        </div>
+      </section>
+
+      <!-- DynamoDB -->
+      <section class="tab hidden" id="tab-dynamo">
+        <div class="card">
+          <h3>Create table</h3>
+          <input id="dyn-table-name" placeholder="table name" />
+          <button onclick="createTable()">Create</button>
+        </div>
+        <div class="card">
+          <h3>Tables</h3>
+          <button onclick="listTables()">Refresh</button>
+          <div id="dyn-table-list" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Put item</h3>
+          <input id="dyn-put-table" placeholder="table" />
+          <input id="dyn-put-key" placeholder="key" />
+          <textarea id="dyn-put-item" rows="3" placeholder='{"name":"Ada","age":30}'></textarea>
+          <button onclick="putItem()">Put</button>
+        </div>
+        <div class="card">
+          <h3>List items</h3>
+          <input id="dyn-items-table" placeholder="table" />
+          <button onclick="listItems()">List</button>
+          <div id="dyn-items-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Monitor -->
+      <section class="tab hidden" id="tab-monitor">
+        <div class="card">
+          <h3>Metrics</h3>
+          <button onclick="loadMetrics()">Refresh</button>
+          <div id="metrics-view" class="list"></div>
+        </div>
+        <div class="card">
+          <h3>Recent logs</h3>
+          <button onclick="loadLogs()">Refresh</button>
+          <div id="logs-view" class="list logs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
